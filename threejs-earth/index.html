@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Robot Bobby Earth</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+      .earth-controls {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10;
+        display: flex;
+        gap: 8px;
+        pointer-events: none;
+      }
+      .earth-controls button {
+        pointer-events: auto;
+        padding: 8px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 6px;
+        background: rgba(10, 14, 24, 0.72);
+        color: #f0f4ff;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .earth-controls button:hover {
+        background: rgba(24, 34, 58, 0.88);
+        border-color: rgba(120, 180, 255, 0.6);
+      }
+      .earth-controls button.active {
+        background: rgba(0, 110, 220, 0.75);
+        border-color: rgba(140, 205, 255, 0.9);
+      }
+    </style>
+    <script type="importmap">
+			{
+				"imports": {
+					"three": "https://cdn.jsdelivr.net/npm/three@0.161/build/three.module.js",
+          "jsm/": "https://cdn.jsdelivr.net/npm/three@0.161/examples/jsm/"
+        }
+			}
+		</script>
+  </head>
+  <body>
+    <div class="earth-controls">
+      <button id="btn-events" type="button">Events</button>
+      <button id="btn-skywatch" type="button">Skywatch</button>
+    </div>
+    <script type="module" src="index.js"></script>
+  </body>
+</html>

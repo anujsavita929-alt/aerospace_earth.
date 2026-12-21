@@ -1,0 +1,13 @@
+{
+  "name": "threejs-earth-project",
+  "private": true,
+  "scripts": {
+    "dev": "vite threejs-earth --host 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "^0.161.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
