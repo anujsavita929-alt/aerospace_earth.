@@ -21,6 +21,7 @@ export default function getStarfield({ numStars = 500 } = {}) {
     return {
       pos: new THREE.Vector3(x, y, z),
       update,
+      twinkles: prob > 0.9,
       minDist: radius,
     };
   }
@@ -38,7 +39,8 @@ export default function getStarfield({ numStars = 500 } = {}) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  const colorAttr = new THREE.Float32BufferAttribute(colors, 3);
+  geo.setAttribute("color", colorAttr);
   const mat = new THREE.PointsMaterial({
     size: 0.2,
     vertexColors: true,
@@ -48,21 +50,27 @@ export default function getStarfield({ numStars = 500 } = {}) {
   });
 
   const points = new THREE.Points(geo, mat);
+  const scratchColor = new THREE.Color();
+  const twinkleIndices = [];
+  for (let i = 0; i < numStars; i += 1) {
+    if (positions[i].twinkles) {
+      twinkleIndices.push(i);
+    }
+  }
 
   function update(t) {
     points.rotation.y -= 0.0002;
-    let col;
-    const colors = [];
-    for (let i = 0; i < numStars; i += 1) {
-      const p = positions[i];
-      // do it in the shader ...
-      const { update } = p;
-      let bright = update(t);
-      col = new THREE.Color().setHSL(0.6, 0.2, bright);
-      colors.push(col.r, col.g, col.b);
+    const arr = colorAttr.array;
+    for (let k = 0; k < twinkleIndices.length; k += 1) {
+      const i = twinkleIndices[k];
+      const bright = positions[i].update(t);
+      scratchColor.setHSL(0.6, 0.2, bright);
+      const offset = i * 3;
+      arr[offset] = scratchColor.r;
+      arr[offset + 1] = scratchColor.g;
+      arr[offset + 2] = scratchColor.b;
     }
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geo.attributes.color.needsUpdate = true;
+    colorAttr.needsUpdate = true;
   }
     
 

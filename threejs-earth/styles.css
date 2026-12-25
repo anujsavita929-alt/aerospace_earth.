@@ -32,10 +32,9 @@ canvas {
   inset: 0;
   border-radius: 50%;
   border: 2px solid rgba(72, 210, 255, 0.72);
-  box-shadow:
-    0 0 14px rgba(0, 185, 255, 0.55),
-    inset 0 0 12px rgba(0, 185, 255, 0.35);
+  box-shadow: 0 0 8px rgba(0, 185, 255, 0.45);
   opacity: 0;
+  will-change: transform, opacity;
   animation: earth-ripple 4.5s ease-out infinite;
 }
 
@@ -81,20 +80,19 @@ canvas {
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-  will-change: transform, width, height, opacity;
-  filter: drop-shadow(0 0 10px rgba(0, 195, 255, 0.45));
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(0, 195, 255, 0.4));
 }
 
 .logo-o {
   border-radius: 50%;
   opacity: 0;
-  background-image: url('./textures/earth-daymap-4k.jpg');
   background-size: 200% 100%;
   background-repeat: repeat-x;
   box-shadow:
     inset -4px -2px 8px rgba(0, 0, 0, 0.72),
     inset 2px 2px 5px rgba(130, 220, 255, 0.42),
-    0 0 10px rgba(0, 185, 255, 0.6);
+    0 0 8px rgba(0, 185, 255, 0.55);
   animation: mini-earth-spin 12s linear infinite;
 }
 

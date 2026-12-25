@@ -7,9 +7,9 @@ let cachedTextures = null;
 function getEarthTextures() {
   if (!cachedTextures) {
     cachedTextures = {
-      map: loader.load("./textures/earth-daymap-4k.jpg"),
-      nightMap: loader.load("./textures/earth-nightmap-4k.jpg"),
-      cloudsMap: loader.load("./textures/earth-clouds-4k.jpg"),
+      map: loader.load("./textures/earth-daymap-2k.jpg"),
+      nightMap: loader.load("./textures/earth-nightmap-2k.jpg"),
+      cloudsMap: loader.load("./textures/earth-clouds-2k.jpg"),
     };
   }
   return cachedTextures;

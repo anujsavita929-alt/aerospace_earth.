@@ -46,7 +46,8 @@ const h = window.innerHeight;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, w / h, 0.01, 1000);
 camera.position.copy(getIntroCameraPos(w / h));
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(w, h);
 document.body.appendChild(renderer.domElement);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -60,8 +61,8 @@ const ctrls = new OrbitControls(camera, renderer.domElement);
 ctrls.enableDamping = true;
 ctrls.enabled = false;
 
-const detail = 32;
-const earthGeometry = new THREE.IcosahedronGeometry(1, detail);
+const mainEarthGeometry = new THREE.IcosahedronGeometry(1, 16);
+const smallEarthGeometry = new THREE.IcosahedronGeometry(1, 8);
 const earthMaterial = getEarthMat(sunDirection);
 const atmosphereMat = getFresnelMat();
 
@@ -69,6 +70,7 @@ function createEarth({
   position = [0, 0, 0],
   scale = 1,
   rotationSpeed = 0.002,
+  geometry = mainEarthGeometry,
 } = {}) {
   const group = new THREE.Group();
   group.rotation.z = -23.4 * Math.PI / 180;
@@ -77,10 +79,10 @@ function createEarth({
   group.userData.rotationSpeed = rotationSpeed;
   group.userData.targetScale = scale;
 
-  const earthMesh = new THREE.Mesh(earthGeometry, earthMaterial);
+  const earthMesh = new THREE.Mesh(geometry, earthMaterial);
   group.add(earthMesh);
 
-  const glowMesh = new THREE.Mesh(earthGeometry, atmosphereMat);
+  const glowMesh = new THREE.Mesh(geometry, atmosphereMat);
   glowMesh.scale.setScalar(BASE_GLOW_SCALE);
   group.add(glowMesh);
 
@@ -126,11 +128,11 @@ function setOrbitPositions(elapsedSec) {
 }
 
 const earths = [
-  createEarth({ position: [0, 0, 0], scale: 1, rotationSpeed: 0.002 }),
-  createEarth({ position: [-EVENTS_ORBIT_RADIUS, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.003 }),
-  createEarth({ position: [SKYWATCH_ORBIT_RADIUS, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0014 }),
-  createEarth({ position: [0, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0024 }),
-  createEarth({ position: [0, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0018 }),
+  createEarth({ position: [0, 0, 0], scale: 1, rotationSpeed: 0.002, geometry: mainEarthGeometry }),
+  createEarth({ position: [-EVENTS_ORBIT_RADIUS, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.003, geometry: smallEarthGeometry }),
+  createEarth({ position: [SKYWATCH_ORBIT_RADIUS, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0014, geometry: smallEarthGeometry }),
+  createEarth({ position: [0, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0024, geometry: smallEarthGeometry }),
+  createEarth({ position: [0, 0, 0], scale: SMALL_EARTH_SCALE, rotationSpeed: 0.0018, geometry: smallEarthGeometry }),
 ];
 
 // Hide small Earths and start them at scale 0 during the intro
@@ -162,6 +164,14 @@ const earthControls = document.getElementById('earth-controls');
 const logoAer = document.getElementById('logo-aer');
 const logoSpace = document.getElementById('logo-space');
 const logoO = document.getElementById('logo-o');
+logoO.style.backgroundImage = "url('./textures/earth-daymap-2k.jpg')";
+
+introHint.textContent = 'Loading...';
+THREE.DefaultLoadingManager.onLoad = () => {
+  if (appState === 'intro') {
+    introHint.textContent = 'Click the Earth to enter';
+  }
+};
 
 const navButtons = [
   { el: document.getElementById('btn-events'), earth: earths[1] },
@@ -439,14 +449,17 @@ function animate(t = 0) {
   requestAnimationFrame(animate);
 
   const now = performance.now();
-  const dt = (now - lastTime) / 1000;
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  // Spin all visible Earths on their own tilted axis
+  // Spin all visible Earths on their own tilted axis (frame-rate independent)
   for (const { group, earthMesh, glowMesh } of earths) {
-    const speed = group.userData.rotationSpeed;
-    earthMesh.rotation.y += speed;
-    glowMesh.rotation.y += speed;
+    if (!group.visible) {
+      continue;
+    }
+    const deltaAngle = group.userData.rotationSpeed * 60 * dt;
+    earthMesh.rotation.y += deltaAngle;
+    glowMesh.rotation.y += deltaAngle;
   }
 
   if (appState === 'intro') {
@@ -536,6 +549,7 @@ function handleWindowResize () {
   const newH = window.innerHeight;
   camera.aspect = newW / newH;
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(newW, newH);
   if (appState === 'intro') {
     camera.position.copy(getIntroCameraPos(newW / newH));
