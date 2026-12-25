@@ -3,61 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Robot Bobby Earth</title>
-    <style>
-      body {
-        margin: 0;
-        overflow: hidden;
-      }
-      canvas {
-        display: block;
-      }
-      .earth-controls {
-        position: fixed;
-        top: 16px;
-        left: 16px;
-        z-index: 10;
-        display: flex;
-        gap: 8px;
-        pointer-events: none;
-      }
-      .earth-controls button {
-        pointer-events: auto;
-        padding: 8px 14px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        border-radius: 6px;
-        background: rgba(10, 14, 24, 0.72);
-        color: #f0f4ff;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        backdrop-filter: blur(6px);
-        transition: background 0.15s ease, border-color 0.15s ease;
-      }
-      .earth-controls button:hover {
-        background: rgba(24, 34, 58, 0.88);
-        border-color: rgba(120, 180, 255, 0.6);
-      }
-      .earth-controls button.active {
-        background: rgba(0, 110, 220, 0.75);
-        border-color: rgba(140, 205, 255, 0.9);
-      }
-    </style>
+    <title>AEROSPACE</title>
+    <link rel="stylesheet" href="styles.css" />
     <script type="importmap">
-			{
-				"imports": {
-					"three": "https://cdn.jsdelivr.net/npm/three@0.161/build/three.module.js",
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.161/build/three.module.js",
           "jsm/": "https://cdn.jsdelivr.net/npm/three@0.161/examples/jsm/"
         }
-			}
-		</script>
+      }
+    </script>
   </head>
   <body>
-    <div class="earth-controls">
-      <button id="btn-events" type="button">Events</button>
-      <button id="btn-skywatch" type="button">Skywatch</button>
+    <div id="ripple-container" class="ripple-container" aria-hidden="true">
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
     </div>
+
+    <div class="logo-overlay" aria-label="AEROSPACE">
+      <img
+        id="logo-aer"
+        class="logo-piece"
+        src="./textures/logo-aer.png"
+        alt="AER"
+      />
+      <span id="logo-o" class="logo-piece logo-o" aria-hidden="true"></span>
+      <img
+        id="logo-space"
+        class="logo-piece"
+        src="./textures/logo-space.png"
+        alt="SPACE"
+      />
+    </div>
+
+    <p id="intro-hint" class="intro-hint">Click the Earth to enter</p>
+
+    <div id="earth-controls" class="earth-controls">
+      <button id="btn-events" class="sci-btn" type="button">
+        <span class="sci-btn-inner">Events</span>
+      </button>
+      <button id="btn-skywatch" class="sci-btn" type="button">
+        <span class="sci-btn-inner">Skywatch</span>
+      </button>
+      <button id="btn-gallery" class="sci-btn" type="button">
+        <span class="sci-btn-inner">Gallery</span>
+      </button>
+      <button id="btn-members" class="sci-btn" type="button">
+        <span class="sci-btn-inner">Members</span>
+      </button>
+    </div>
+
     <script type="module" src="index.js"></script>
   </body>
 </html>

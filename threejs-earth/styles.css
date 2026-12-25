@@ -1,0 +1,302 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+canvas {
+  display: block;
+}
+
+/* ---------- Intro ripple rings ---------- */
+.ripple-container {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.45s ease;
+}
+
+.ripple-container.hidden {
+  opacity: 0;
+}
+
+.ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(72, 210, 255, 0.72);
+  box-shadow:
+    0 0 14px rgba(0, 185, 255, 0.55),
+    inset 0 0 12px rgba(0, 185, 255, 0.35);
+  opacity: 0;
+  animation: earth-ripple 4.5s ease-out infinite;
+}
+
+.ripple-ring:nth-child(2) {
+  animation-delay: 1.5s;
+}
+
+.ripple-ring:nth-child(3) {
+  animation-delay: 3s;
+}
+
+.ripple-container.hidden .ripple-ring {
+  animation: none;
+}
+
+@keyframes earth-ripple {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+/* ---------- AEROSPACE overlay logo ---------- */
+.logo-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.logo-piece {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  will-change: transform, width, height, opacity;
+  filter: drop-shadow(0 0 10px rgba(0, 195, 255, 0.45));
+}
+
+.logo-o {
+  border-radius: 50%;
+  opacity: 0;
+  background-image: url('./textures/earth-daymap-4k.jpg');
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  box-shadow:
+    inset -4px -2px 8px rgba(0, 0, 0, 0.72),
+    inset 2px 2px 5px rgba(130, 220, 255, 0.42),
+    0 0 10px rgba(0, 185, 255, 0.6);
+  animation: mini-earth-spin 12s linear infinite;
+}
+
+@keyframes mini-earth-spin {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 200%;
+  }
+}
+
+/* ---------- Intro hint ---------- */
+.intro-hint {
+  position: fixed;
+  left: 50%;
+  top: 70%;
+  transform: translate(-50%, 0);
+  z-index: 12;
+  margin: 0;
+  color: rgba(190, 238, 255, 0.88);
+  font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(0, 190, 255, 0.65);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hint-pulse 2.2s ease-in-out infinite;
+  transition: opacity 0.35s ease;
+}
+
+.intro-hint.hidden {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes hint-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Sci-fi navigation buttons ---------- */
+.earth-controls {
+  position: fixed;
+  top: 24px;
+  left: 20px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateX(-14px);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.earth-controls.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sci-btn {
+  --cut: 16px;
+  --edge: 1.5px;
+  position: relative;
+  width: 164px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 225, 255, 0.92),
+    rgba(0, 145, 255, 0.88)
+  );
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.45));
+  cursor: pointer;
+  pointer-events: none;
+  transition: filter 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.earth-controls.visible .sci-btn {
+  pointer-events: auto;
+}
+
+.sci-btn-inner {
+  position: absolute;
+  inset: var(--edge);
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  padding-right: 20px;
+  background: rgba(5, 14, 28, 0.84);
+  clip-path: polygon(0 0, calc(100% - (var(--cut) - 0.5px)) 0, 100% 100%, 0 100%);
+  color: #cdf6ff;
+  font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  overflow: hidden;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+/* Left accent bar */
+.sci-btn-inner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(0, 225, 255, 0.7);
+  transition: width 0.18s ease, background 0.18s ease;
+}
+
+/* Hover scan / glow sweep */
+.sci-btn-inner::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -55%;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 230, 255, 0.35),
+    transparent
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sci-btn:hover {
+  filter: drop-shadow(0 0 12px rgba(0, 230, 255, 0.85));
+  background: linear-gradient(90deg, #62f2ff, #00c8ff);
+  transform: translateX(4px);
+}
+
+.sci-btn:hover .sci-btn-inner {
+  background: rgba(10, 32, 58, 0.9);
+  color: #ffffff;
+}
+
+.sci-btn:hover .sci-btn-inner::after {
+  opacity: 1;
+  animation: sci-scan 0.55s ease-out forwards;
+}
+
+@keyframes sci-scan {
+  from {
+    left: -55%;
+  }
+  to {
+    left: 125%;
+  }
+}
+
+.sci-btn.active {
+  background: linear-gradient(90deg, #88f7ff, #00d2ff);
+  filter: drop-shadow(0 0 14px rgba(0, 230, 255, 0.95));
+  transform: translateX(4px);
+}
+
+.sci-btn.active .sci-btn-inner {
+  background: rgba(0, 92, 140, 0.85);
+  color: #ffffff;
+}
+
+.sci-btn.active .sci-btn-inner::before {
+  width: 5px;
+  background: #9efaff;
+}
+
+@media (max-width: 600px) {
+  .earth-controls {
+    top: 14px;
+    left: 12px;
+    gap: 8px;
+  }
+
+  .sci-btn {
+    --cut: 12px;
+    width: 132px;
+    height: 32px;
+  }
+
+  .sci-btn-inner {
+    padding-left: 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .intro-hint {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+}
