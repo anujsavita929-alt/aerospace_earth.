@@ -39,20 +39,304 @@
 
     <p id="intro-hint" class="intro-hint">Click the Earth to enter</p>
 
+    <section id="hero-text" class="hero-text" aria-hidden="true">
+      <h1 class="hero-title">AEROSPACE CLUB</h1>
+      <p class="hero-subtitle">MITS, GWALIOR</p>
+      <div class="hero-underline" aria-hidden="true"></div>
+      <p class="hero-desc">
+        Exploring the cosmos, designing the future, and pushing the boundaries of aerospace innovation since 2018
+      </p>
+    </section>
+
+    <svg width="0" height="0" class="svg-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="sci-cyan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00f2ff" />
+          <stop offset="55%" stop-color="#48d8ff" />
+          <stop offset="100%" stop-color="#2a82ff" />
+        </linearGradient>
+      </defs>
+    </svg>
+
     <div id="earth-controls" class="earth-controls">
       <button id="btn-events" class="sci-btn" type="button">
-        <span class="sci-btn-inner">Events</span>
+        <span class="sci-btn-left">
+          <span class="sci-btn-bar" aria-hidden="true"></span>
+          <span class="sci-btn-label">Events</span>
+        </span>
+        <span class="sci-btn-mask" aria-hidden="true">
+          <span class="sci-btn-slider">
+            <svg class="sci-btn-svg" viewBox="0 0 120 38" width="120" height="38" preserveAspectRatio="xMaxYMid slice">
+              <polygon class="sci-fill" points="0,0 104,0 120,38 0,38" />
+              <g class="sci-circuit">
+                <path d="M0,12 H28 L34,18 H62 L68,12 H90" />
+                <path d="M6,26 H22 L28,20 H48 L54,26 H78 L84,22 H98" />
+                <path d="M40,10 H52 L56,14" />
+                <path d="M72,30 H96" />
+                <circle class="sci-node" cx="34" cy="18" r="2.2" />
+                <circle class="sci-node-hollow" cx="62" cy="18" r="2.5" />
+                <circle class="sci-node" cx="48" cy="20" r="1.9" />
+                <circle class="sci-node-hollow" cx="90" cy="12" r="2.4" />
+                <circle class="sci-node" cx="98" cy="22" r="2" />
+                <rect class="sci-marker" x="14" y="10.5" width="7" height="3" rx="0.6" />
+                <rect class="sci-marker" x="64" y="24.5" width="8" height="3" rx="0.6" />
+                <rect class="sci-marker" x="82" y="28.5" width="6" height="3" rx="0.6" />
+              </g>
+              <polyline class="sci-border-outer" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+              <polyline class="sci-border-inner" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              <g class="sci-border-active">
+                <polyline class="sci-border-outer-grad" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+                <polyline class="sci-border-inner-grad" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              </g>
+            </svg>
+            <span class="sci-btn-streak"></span>
+          </span>
+        </span>
       </button>
+
       <button id="btn-skywatch" class="sci-btn" type="button">
-        <span class="sci-btn-inner">Skywatch</span>
+        <span class="sci-btn-left">
+          <span class="sci-btn-bar" aria-hidden="true"></span>
+          <span class="sci-btn-label">Skywatch</span>
+        </span>
+        <span class="sci-btn-mask" aria-hidden="true">
+          <span class="sci-btn-slider">
+            <svg class="sci-btn-svg" viewBox="0 0 120 38" width="120" height="38" preserveAspectRatio="xMaxYMid slice">
+              <polygon class="sci-fill" points="0,0 104,0 120,38 0,38" />
+              <g class="sci-circuit">
+                <path d="M0,12 H28 L34,18 H62 L68,12 H90" />
+                <path d="M6,26 H22 L28,20 H48 L54,26 H78 L84,22 H98" />
+                <path d="M40,10 H52 L56,14" />
+                <path d="M72,30 H96" />
+                <circle class="sci-node" cx="34" cy="18" r="2.2" />
+                <circle class="sci-node-hollow" cx="62" cy="18" r="2.5" />
+                <circle class="sci-node" cx="48" cy="20" r="1.9" />
+                <circle class="sci-node-hollow" cx="90" cy="12" r="2.4" />
+                <circle class="sci-node" cx="98" cy="22" r="2" />
+                <rect class="sci-marker" x="14" y="10.5" width="7" height="3" rx="0.6" />
+                <rect class="sci-marker" x="64" y="24.5" width="8" height="3" rx="0.6" />
+                <rect class="sci-marker" x="82" y="28.5" width="6" height="3" rx="0.6" />
+              </g>
+              <polyline class="sci-border-outer" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+              <polyline class="sci-border-inner" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              <g class="sci-border-active">
+                <polyline class="sci-border-outer-grad" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+                <polyline class="sci-border-inner-grad" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              </g>
+            </svg>
+            <span class="sci-btn-streak"></span>
+          </span>
+        </span>
       </button>
+
       <button id="btn-gallery" class="sci-btn" type="button">
-        <span class="sci-btn-inner">Gallery</span>
+        <span class="sci-btn-left">
+          <span class="sci-btn-bar" aria-hidden="true"></span>
+          <span class="sci-btn-label">Gallery</span>
+        </span>
+        <span class="sci-btn-mask" aria-hidden="true">
+          <span class="sci-btn-slider">
+            <svg class="sci-btn-svg" viewBox="0 0 120 38" width="120" height="38" preserveAspectRatio="xMaxYMid slice">
+              <polygon class="sci-fill" points="0,0 104,0 120,38 0,38" />
+              <g class="sci-circuit">
+                <path d="M0,12 H28 L34,18 H62 L68,12 H90" />
+                <path d="M6,26 H22 L28,20 H48 L54,26 H78 L84,22 H98" />
+                <path d="M40,10 H52 L56,14" />
+                <path d="M72,30 H96" />
+                <circle class="sci-node" cx="34" cy="18" r="2.2" />
+                <circle class="sci-node-hollow" cx="62" cy="18" r="2.5" />
+                <circle class="sci-node" cx="48" cy="20" r="1.9" />
+                <circle class="sci-node-hollow" cx="90" cy="12" r="2.4" />
+                <circle class="sci-node" cx="98" cy="22" r="2" />
+                <rect class="sci-marker" x="14" y="10.5" width="7" height="3" rx="0.6" />
+                <rect class="sci-marker" x="64" y="24.5" width="8" height="3" rx="0.6" />
+                <rect class="sci-marker" x="82" y="28.5" width="6" height="3" rx="0.6" />
+              </g>
+              <polyline class="sci-border-outer" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+              <polyline class="sci-border-inner" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              <g class="sci-border-active">
+                <polyline class="sci-border-outer-grad" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+                <polyline class="sci-border-inner-grad" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              </g>
+            </svg>
+            <span class="sci-btn-streak"></span>
+          </span>
+        </span>
       </button>
+
       <button id="btn-members" class="sci-btn" type="button">
-        <span class="sci-btn-inner">Members</span>
+        <span class="sci-btn-left">
+          <span class="sci-btn-bar" aria-hidden="true"></span>
+          <span class="sci-btn-label">Members</span>
+        </span>
+        <span class="sci-btn-mask" aria-hidden="true">
+          <span class="sci-btn-slider">
+            <svg class="sci-btn-svg" viewBox="0 0 120 38" width="120" height="38" preserveAspectRatio="xMaxYMid slice">
+              <polygon class="sci-fill" points="0,0 104,0 120,38 0,38" />
+              <g class="sci-circuit">
+                <path d="M0,12 H28 L34,18 H62 L68,12 H90" />
+                <path d="M6,26 H22 L28,20 H48 L54,26 H78 L84,22 H98" />
+                <path d="M40,10 H52 L56,14" />
+                <path d="M72,30 H96" />
+                <circle class="sci-node" cx="34" cy="18" r="2.2" />
+                <circle class="sci-node-hollow" cx="62" cy="18" r="2.5" />
+                <circle class="sci-node" cx="48" cy="20" r="1.9" />
+                <circle class="sci-node-hollow" cx="90" cy="12" r="2.4" />
+                <circle class="sci-node" cx="98" cy="22" r="2" />
+                <rect class="sci-marker" x="14" y="10.5" width="7" height="3" rx="0.6" />
+                <rect class="sci-marker" x="64" y="24.5" width="8" height="3" rx="0.6" />
+                <rect class="sci-marker" x="82" y="28.5" width="6" height="3" rx="0.6" />
+              </g>
+              <polyline class="sci-border-outer" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+              <polyline class="sci-border-inner" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              <g class="sci-border-active">
+                <polyline class="sci-border-outer-grad" points="0,0.75 103.5,0.75 118.9,37.25 0,37.25" />
+                <polyline class="sci-border-inner-grad" points="0,4.5 100.8,4.5 113.6,33.5 0,33.5" />
+              </g>
+            </svg>
+            <span class="sci-btn-streak"></span>
+          </span>
+        </span>
       </button>
     </div>
+
+    <nav id="section-dots" class="section-dots" aria-label="Section navigation">
+      <button class="section-dot active" type="button" data-section="0" aria-label="Home" title="Home"></button>
+      <button class="section-dot" type="button" data-section="1" aria-label="Events" title="Events"></button>
+      <button class="section-dot" type="button" data-section="2" aria-label="Skywatch" title="Skywatch"></button>
+      <button class="section-dot" type="button" data-section="3" aria-label="Gallery" title="Gallery"></button>
+      <button class="section-dot" type="button" data-section="4" aria-label="Members" title="Members"></button>
+      <button class="section-dot" type="button" data-section="5" aria-label="Footer" title="Footer"></button>
+    </nav>
+
+    <section id="members-overlay" class="members-overlay" aria-hidden="true" aria-label="Club Members Hierarchy">
+      <div class="members-header">
+        <h2 class="members-title">Club Hierarchy</h2>
+        <button id="members-back-btn" class="members-back-btn" type="button">
+          &larr; Back
+        </button>
+      </div>
+
+      <div id="members-tree-stage" class="members-tree-stage">
+        <svg id="members-connectors" class="members-connectors" aria-hidden="true"></svg>
+
+        <div class="members-level members-level-1" data-depth="0.65">
+          <div class="members-level-tag">Level 1 &mdash; Faculty</div>
+          <div class="members-row">
+            <article class="member-card" data-node="l1-a" style="--stagger: 0;">
+              <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+              <div class="member-info">
+                <h3 class="member-name">Nitin Upadhyay</h3>
+                <p class="member-role">Club Coordinator</p>
+                <p class="member-meta">Mechanical, Assistant Professor</p>
+              </div>
+            </article>
+            <article class="member-card" data-node="l1-b" style="--stagger: 1;">
+              <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+              <div class="member-info">
+                <h3 class="member-name">Neeraj Mishra</h3>
+                <p class="member-role">Club Mentor</p>
+                <p class="member-meta">AIR, Assistant Professor</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="members-level members-level-2" data-depth="0.85">
+          <div class="members-level-tag">Level 2 &mdash; Leadership</div>
+          <div class="members-row">
+            <article class="member-card member-card-placeholder" data-node="l2-a" style="--stagger: 2;">
+              <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+              <div class="member-info">
+                <h3 class="member-name">[FILL name]</h3>
+                <p class="member-role">Club President</p>
+              </div>
+            </article>
+            <article class="member-card member-card-placeholder" data-node="l2-b" style="--stagger: 3;">
+              <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+              <div class="member-info">
+                <h3 class="member-name">[FILL name]</h3>
+                <p class="member-role">Vice President</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="members-level members-level-3" data-depth="1.15">
+          <div class="members-level-tag">Level 3 &mdash; Heads</div>
+          <div class="members-row members-row-heads">
+            <article class="member-card member-card-wide" data-node="l3-a" style="--stagger: 4;">
+              <div class="member-card-top">
+                <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+                <div class="member-info">
+                  <h3 class="member-name">Mahi Gupta</h3>
+                  <p class="member-role">Website Head</p>
+                </div>
+              </div>
+              <p class="member-bio">&ldquo;As the Website Head of the Aerospace Club, I aim to turn ideas into engaging digital experiences that strengthen our club&rsquo;s presence. I&rsquo;m passionate about building, designing, and collaborating to create a website that reflects our team&rsquo;s creativity, innovation, and vision.&rdquo;</p>
+            </article>
+
+            <article class="member-card member-card-wide" data-node="l3-b" style="--stagger: 5;">
+              <div class="member-card-top">
+                <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+                <div class="member-info">
+                  <h3 class="member-name">Anusha Anu Prasad</h3>
+                  <p class="member-role">Website Co-Head</p>
+                </div>
+              </div>
+              <p class="member-bio">&ldquo;As the Website Co-Head of the Aerospace Club, I aim to build a strong digital presence for the club through creative, accessible, and engaging web&rdquo; <span class="fill-tag">[FILL: full bio]</span></p>
+            </article>
+
+            <article class="member-card member-card-placeholder member-card-wide" data-node="l3-c" style="--stagger: 6;">
+              <div class="member-card-top">
+                <div class="member-photo-slot" aria-label="Photo placeholder">[FILL]</div>
+                <div class="member-info">
+                  <h3 class="member-name">[FILL: other heads, if any]</h3>
+                  <p class="member-role">Head</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="footer-section" class="footer-section" aria-hidden="true" aria-label="Join Our Mission">
+      <div class="footer-card">
+        <h2 class="footer-title">Join Our Mission</h2>
+        <div class="footer-underline" aria-hidden="true"></div>
+        <p class="footer-desc">
+          Ready to explore the cosmos with us? Join the Aerospace Club and be part of the next generation of space pioneers and aerospace engineers.
+        </p>
+
+        <a
+          id="btn-become-member"
+          class="footer-cta"
+          href="#"
+          data-placeholder="FILL: URL, e.g. form link"
+        >
+          Become a Member
+        </a>
+        <p class="footer-fill-note">[FILL: membership form URL on #btn-become-member href]</p>
+
+        <div class="footer-meta">
+          <div class="footer-stat">
+            <span class="footer-stat-label">Founded</span>
+            <span class="footer-stat-value">18th October 2018</span>
+          </div>
+          <div class="footer-stat">
+            <span class="footer-stat-label">Location</span>
+            <span class="footer-stat-value">MITS, Gwalior</span>
+          </div>
+          <div class="footer-stat">
+            <span class="footer-stat-label">Members</span>
+            <span class="footer-stat-value">250+ Active Aerospace Enthusiasts</span>
+          </div>
+        </div>
+
+        <p class="footer-copy">&copy; 2026 The Aerospace Club, MITS Gwalior.</p>
+      </div>
+    </section>
 
     <script type="module" src="index.js"></script>
   </body>

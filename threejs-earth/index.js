@@ -59,6 +59,7 @@ const sunDirection = new THREE.Vector3(-2, 0.5, 1.5);
 
 const ctrls = new OrbitControls(camera, renderer.domElement);
 ctrls.enableDamping = true;
+ctrls.enableZoom = false; // wheel is reserved for section scrolling
 ctrls.enabled = false;
 
 const mainEarthGeometry = new THREE.IcosahedronGeometry(1, 16);
@@ -117,6 +118,10 @@ function setOrbitPositions(elapsedSec) {
   );
 
   // -45 deg tilted orbit (XZ plane rotated -45 deg around world Z)
+  setMembersOrbitPosition(elapsedSec);
+}
+
+function setMembersOrbitPosition(elapsedSec) {
   const membersAngle = MEMBERS_START_ANGLE + elapsedSec * MEMBERS_ORBIT_SPEED;
   const mx = Math.cos(membersAngle) * MEMBERS_ORBIT_RADIUS;
   const mz = Math.sin(membersAngle) * MEMBERS_ORBIT_RADIUS;
@@ -160,7 +165,16 @@ const introProjCam = new THREE.PerspectiveCamera(75, w / h, 0.01, 1000);
 
 const rippleContainer = document.getElementById('ripple-container');
 const introHint = document.getElementById('intro-hint');
+const heroText = document.getElementById('hero-text');
 const earthControls = document.getElementById('earth-controls');
+const sectionDotsContainer = document.getElementById('section-dots');
+const sectionDotButtons = Array.from(document.querySelectorAll('.section-dot'));
+const footerSection = document.getElementById('footer-section');
+const membersOverlay = document.getElementById('members-overlay');
+const membersTreeStage = document.getElementById('members-tree-stage');
+const membersConnectorsSvg = document.getElementById('members-connectors');
+const membersBackBtn = document.getElementById('members-back-btn');
+const membersLevels = Array.from(document.querySelectorAll('.members-level'));
 const logoAer = document.getElementById('logo-aer');
 const logoSpace = document.getElementById('logo-space');
 const logoO = document.getElementById('logo-o');
@@ -180,11 +194,48 @@ const navButtons = [
   { el: document.getElementById('btn-members'), earth: earths[4] },
 ];
 
+// Section order: 0=Home, 1=Events, 2=Skywatch, 3=Gallery, 4=Members, 5=Footer
+const SECTION_ORDER = ['home', 'events', 'skywatch', 'gallery', 'members', 'footer'];
+const MEMBERS_SECTION_INDEX = 4;
+const FOOTER_SECTION_INDEX = SECTION_ORDER.length - 1;
+const SECTION_SCROLL_COOLDOWN = 650; // ms debounce between scroll steps
+const MEMBERS_HOLD_DELAY = 1500; // ms orbit continues after focusing Members
+const MEMBERS_SLIDE_DURATION = 900; // ms slide-to-side transition
+const MEMBERS_CLOSE_DURATION = 800; // ms reverse transition
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Reusable scratch vectors for the Members sequence (zero per-frame allocations)
+const membersCamForward = new THREE.Vector3();
+const membersCamRight = new THREE.Vector3();
+const membersCamUp = new THREE.Vector3();
+const membersShiftStartCam = new THREE.Vector3();
+const membersShiftStartTarget = new THREE.Vector3();
+const membersShiftEndCam = new THREE.Vector3();
+const membersShiftEndTarget = new THREE.Vector3();
+const membersWorldPos = new THREE.Vector3();
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
 // App state: 'intro' | 'entering' | 'active'
 let appState = 'intro';
 let enterTransition = null;
 let selectedEarth = earths[0];
 let activeTransition = null;
+let currentSectionIndex = 0;
+let scrollLockedUntil = 0;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+
+// Members sequence state: 'idle' | 'waiting' | 'sliding' | 'open' | 'closing'
+let membersPhase = 'idle';
+let membersPhaseStart = 0;
+let membersOrbitPaused = false;
+let parallaxTargetX = 0;
+let parallaxTargetY = 0;
+let parallaxCurrentX = 0;
+let parallaxCurrentY = 0;
+let membersTouchStartX = 0;
+let membersTouchStartY = 0;
 
 selectedEarth.group.getWorldPosition(prevTargetPos);
 
@@ -314,6 +365,217 @@ function updateActiveButton(earth) {
   }
 }
 
+function updateSectionDots(index) {
+  for (let i = 0; i < sectionDotButtons.length; i += 1) {
+    sectionDotButtons[i].classList.toggle('active', i === index);
+  }
+}
+
+function setFooterVisible(visible) {
+  footerSection.classList.toggle('visible', visible);
+  footerSection.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+
+function setHeroVisible(visible) {
+  heroText.classList.toggle('visible', visible);
+  heroText.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+
+function buildMembersConnectors() {
+  const wStage = Math.max(1, membersTreeStage.scrollWidth);
+  const hStage = Math.max(1, membersTreeStage.scrollHeight);
+  membersConnectorsSvg.setAttribute('viewBox', `0 0 ${wStage} ${hStage}`);
+
+  const getOffsetRelativeToStage = (el) => {
+    let x = 0;
+    let y = 0;
+    let node = el;
+    while (node && node !== membersTreeStage) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent;
+    }
+    return { x, y };
+  };
+
+  const getNodeAnchor = (selector, edge) => {
+    const el = membersTreeStage.querySelector(selector);
+    if (!el) return null;
+    const pos = getOffsetRelativeToStage(el);
+    return {
+      x: pos.x + el.offsetWidth / 2,
+      y: edge === 'top' ? pos.y : pos.y + el.offsetHeight,
+    };
+  };
+
+  const pairs = [
+    ['[data-node="l1-a"]', '[data-node="l2-a"]'],
+    ['[data-node="l1-b"]', '[data-node="l2-b"]'],
+    ['[data-node="l2-a"]', '[data-node="l3-a"]'],
+    ['[data-node="l2-a"]', '[data-node="l3-b"]'],
+    ['[data-node="l2-b"]', '[data-node="l3-b"]'],
+    ['[data-node="l2-b"]', '[data-node="l3-c"]'],
+  ];
+
+  const ns = 'http://www.w3.org/2000/svg';
+  while (membersConnectorsSvg.firstChild) {
+    membersConnectorsSvg.removeChild(membersConnectorsSvg.firstChild);
+  }
+
+  const paths = [];
+  for (const [fromSel, toSel] of pairs) {
+    const a = getNodeAnchor(fromSel, 'bottom');
+    const b = getNodeAnchor(toSel, 'top');
+    if (!a || !b) continue;
+    const midY = (a.y + b.y) * 0.5;
+    const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} V ${midY.toFixed(1)} H ${b.x.toFixed(1)} V ${b.y.toFixed(1)}`;
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('class', 'connector-line');
+    path.setAttribute('d', d);
+    membersConnectorsSvg.appendChild(path);
+
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = `${len}`;
+    path.style.strokeDashoffset = prefersReducedMotion ? '0' : `${len}`;
+    paths.push(path);
+
+    for (const pt of [a, b]) {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('class', 'connector-node');
+      dot.setAttribute('cx', pt.x.toFixed(1));
+      dot.setAttribute('cy', pt.y.toFixed(1));
+      dot.setAttribute('r', '3');
+      membersConnectorsSvg.appendChild(dot);
+    }
+  }
+
+  if (!prefersReducedMotion) {
+    // Force layout once before animating stroke-dashoffset to 0
+    void membersConnectorsSvg.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      for (const path of paths) {
+        path.style.strokeDashoffset = '0';
+      }
+    });
+  }
+}
+
+function resetMembersParallax() {
+  parallaxTargetX = 0;
+  parallaxTargetY = 0;
+  parallaxCurrentX = 0;
+  parallaxCurrentY = 0;
+  membersConnectorsSvg.style.transform = 'translate3d(0, 0, 0)';
+  for (const level of membersLevels) {
+    level.style.transform = 'translate3d(0, 0, 0)';
+  }
+}
+
+function startMembersSlideOpen() {
+  membersOrbitPaused = true;
+  earths[4].group.getWorldPosition(membersWorldPos);
+
+  membersShiftStartCam.copy(camera.position);
+  membersShiftStartTarget.copy(ctrls.target);
+
+  membersCamForward.subVectors(ctrls.target, camera.position).normalize();
+  membersCamRight.crossVectors(membersCamForward, WORLD_UP);
+  if (membersCamRight.lengthSq() < 1e-6) {
+    membersCamRight.set(1, 0, 0);
+  } else {
+    membersCamRight.normalize();
+  }
+  membersCamUp.crossVectors(membersCamRight, membersCamForward).normalize();
+
+  const isMobile = window.innerWidth < 768;
+  // Base viewing position pulled slightly back so the side planet frames crisply
+  membersShiftEndTarget.copy(membersWorldPos);
+  membersShiftEndCam.copy(membersWorldPos).addScaledVector(membersCamForward, -0.35);
+
+  if (isMobile) {
+    // Shift camera target DOWN so the planet slides cleanly to the TOP of the screen
+    membersShiftEndTarget.addScaledVector(membersCamUp, -0.15);
+    membersShiftEndCam.addScaledVector(membersCamUp, -0.15);
+  } else {
+    // Shift camera target RIGHT so the planet slides cleanly to the LEFT of the screen
+    membersShiftEndTarget.addScaledVector(membersCamRight, 0.2);
+    membersShiftEndCam.addScaledVector(membersCamRight, 0.2);
+  }
+
+  ctrls.enabled = false;
+  membersPhase = 'sliding';
+  membersPhaseStart = performance.now();
+}
+
+function closeMembersSequence(reverseCamera = false) {
+  if (membersPhase === 'idle') {
+    return;
+  }
+  membersOverlay.classList.remove('open');
+  membersOverlay.setAttribute('aria-hidden', 'true');
+  membersOverlay.scrollTop = 0;
+  resetMembersParallax();
+
+  if (!reverseCamera || (membersPhase !== 'open' && membersPhase !== 'sliding')) {
+    membersOrbitPaused = false;
+    membersPhase = 'idle';
+    return;
+  }
+
+  earths[4].group.getWorldPosition(membersWorldPos);
+  membersShiftStartCam.copy(camera.position);
+  membersShiftStartTarget.copy(ctrls.target);
+
+  membersCamForward.subVectors(ctrls.target, camera.position).normalize();
+  membersShiftEndTarget.copy(membersWorldPos);
+  membersShiftEndCam
+    .copy(membersWorldPos)
+    .addScaledVector(membersCamForward, -(earths[4].group.userData.targetScale * 3));
+
+  ctrls.enabled = false;
+  membersPhase = 'closing';
+  membersPhaseStart = performance.now();
+}
+
+function goToSection(index) {
+  if (appState !== 'active' || activeTransition !== null) {
+    return;
+  }
+  const clamped = Math.max(0, Math.min(FOOTER_SECTION_INDEX, index));
+  if (clamped === currentSectionIndex && membersPhase === 'idle') {
+    return;
+  }
+  if (membersPhase !== 'idle') {
+    closeMembersSequence(false);
+  }
+  currentSectionIndex = clamped;
+  scrollLockedUntil = performance.now() + SECTION_SCROLL_COOLDOWN;
+  updateSectionDots(clamped);
+  setHeroVisible(clamped === 0);
+
+  if (clamped === FOOTER_SECTION_INDEX) {
+    updateActiveButton(null);
+    setFooterVisible(true);
+    ctrls.enabled = false;
+    return;
+  }
+
+  setFooterVisible(false);
+  focusEarth(earths[clamped]);
+}
+
+function stepSection(direction) {
+  if (appState !== 'active' || activeTransition !== null) {
+    return;
+  }
+  const now = performance.now();
+  if (now < scrollLockedUntil) {
+    return;
+  }
+  goToSection(currentSectionIndex + direction);
+}
+
 function startEnterSequence() {
   if (appState !== 'intro') {
     return;
@@ -349,7 +611,10 @@ function focusEarth(earth, duration = 1500) {
     offsetDir.set(0, 0, 1);
   }
   offsetDir.normalize();
-  const desiredOffset = offsetDir.multiplyScalar(earth.group.userData.targetScale * 3);
+  const targetDistance = earth === earths[0]
+    ? MAIN_CAMERA_POS.length()
+    : earth.group.userData.targetScale * 3;
+  const desiredOffset = offsetDir.multiplyScalar(targetDistance);
 
   activeTransition = {
     earth,
@@ -413,17 +678,147 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   }
 
   const hitMesh = hits[0].object;
-  const selected = earths.find((earth) => earth.earthMesh === hitMesh);
-  if (selected) {
-    focusEarth(selected);
+  const selectedIndex = earths.findIndex((earth) => earth.earthMesh === hitMesh);
+  if (selectedIndex !== -1) {
+    goToSection(selectedIndex);
   }
 });
 
-for (const { el, earth } of navButtons) {
-  el.addEventListener('click', () => {
-    focusEarth(earth);
+for (let i = 0; i < navButtons.length; i += 1) {
+  const sectionIndex = i + 1; // 1=Events, 2=Skywatch, 3=Gallery, 4=Members
+  navButtons[i].el.addEventListener('click', () => {
+    goToSection(sectionIndex);
   });
 }
+
+for (let i = 0; i < sectionDotButtons.length; i += 1) {
+  sectionDotButtons[i].addEventListener('click', () => {
+    goToSection(i);
+  });
+}
+
+membersBackBtn.addEventListener('click', () => {
+  closeMembersSequence(true);
+});
+
+window.addEventListener('pointermove', (event) => {
+  if (membersPhase !== 'open' || prefersReducedMotion) {
+    return;
+  }
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  parallaxTargetX = ((event.clientX / vw) * 2 - 1) * 14;
+  parallaxTargetY = ((event.clientY / vh) * 2 - 1) * 10;
+});
+
+membersOverlay.addEventListener(
+  'touchstart',
+  (event) => {
+    if (event.touches.length === 1) {
+      membersTouchStartX = event.touches[0].clientX;
+      membersTouchStartY = event.touches[0].clientY;
+    }
+  },
+  { passive: true }
+);
+
+membersOverlay.addEventListener(
+  'touchmove',
+  (event) => {
+    if (membersPhase !== 'open' || prefersReducedMotion || event.touches.length !== 1) {
+      return;
+    }
+    const dx = event.touches[0].clientX - membersTouchStartX;
+    const dy = event.touches[0].clientY - membersTouchStartY;
+    parallaxTargetX = Math.max(-14, Math.min(14, dx * 0.12));
+    parallaxTargetY = Math.max(-10, Math.min(10, dy * 0.08));
+  },
+  { passive: true }
+);
+
+window.addEventListener('deviceorientation', (event) => {
+  if (membersPhase !== 'open' || prefersReducedMotion) {
+    return;
+  }
+  if (event.gamma !== null && event.beta !== null) {
+    parallaxTargetX = Math.max(-14, Math.min(14, event.gamma * 0.45));
+    parallaxTargetY = Math.max(-10, Math.min(10, (event.beta - 45) * 0.3));
+  }
+});
+
+window.addEventListener(
+  'wheel',
+  (event) => {
+    if (appState !== 'active') {
+      return;
+    }
+    if (membersPhase === 'open' || membersPhase === 'sliding' || membersPhase === 'closing') {
+      return; // allow normal scrolling inside the hierarchy overlay
+    }
+    event.preventDefault();
+    if (Math.abs(event.deltaY) < 12) {
+      return;
+    }
+    stepSection(event.deltaY > 0 ? 1 : -1);
+  },
+  { passive: false }
+);
+
+window.addEventListener('keydown', (event) => {
+  if (appState !== 'active') {
+    return;
+  }
+  if (event.key === 'Escape' && membersPhase !== 'idle') {
+    event.preventDefault();
+    closeMembersSequence(true);
+    return;
+  }
+  if (membersPhase === 'open' || membersPhase === 'sliding' || membersPhase === 'closing') {
+    return;
+  }
+  if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+    event.preventDefault();
+    stepSection(1);
+  } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+    event.preventDefault();
+    stepSection(-1);
+  }
+});
+
+window.addEventListener(
+  'touchstart',
+  (event) => {
+    if (appState !== 'active' || event.touches.length !== 1) {
+      return;
+    }
+    if (membersPhase !== 'idle') {
+      return;
+    }
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchStartTime = performance.now();
+  },
+  { passive: true }
+);
+
+window.addEventListener(
+  'touchend',
+  (event) => {
+    if (appState !== 'active' || event.changedTouches.length !== 1) {
+      return;
+    }
+    if (membersPhase !== 'idle') {
+      return;
+    }
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    const elapsed = performance.now() - touchStartTime;
+    if (elapsed < 500 && Math.abs(dy) >= 60 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+      stepSection(dy < 0 ? 1 : -1);
+    }
+  },
+  { passive: true }
+);
 
 // add twinkle
 const stars = getStarfield({numStars: 2000});
@@ -444,6 +839,7 @@ scene.add(nebula);
 let lastTime = performance.now();
 let introSeconds = 0;
 let orbitSeconds = 0;
+let membersOrbitSeconds = 0;
 
 function animate(t = 0) {
   requestAnimationFrame(animate);
@@ -497,14 +893,46 @@ function animate(t = 0) {
       applyControlsLimits(earths[0]);
       enterTransition = null;
       appState = 'active';
+      currentSectionIndex = 0;
       orbitSeconds = 0;
       ctrls.enabled = true;
       ctrls.update();
       earthControls.classList.add('visible');
+      sectionDotsContainer.classList.add('visible');
+      updateSectionDots(0);
+      setHeroVisible(true);
     }
   } else {
     orbitSeconds += dt;
-    setOrbitPositions(orbitSeconds);
+    if (!membersOrbitPaused) {
+      membersOrbitSeconds += dt;
+    }
+
+    // Update first 3 orbiting Earths from orbitSeconds, Members from membersOrbitSeconds
+    const eventsAngle = EVENTS_START_ANGLE + orbitSeconds * EVENTS_ORBIT_SPEED;
+    earths[1].group.position.set(
+      Math.cos(eventsAngle) * EVENTS_ORBIT_RADIUS,
+      Math.sin(eventsAngle) * EVENTS_ORBIT_RADIUS,
+      0
+    );
+
+    const skywatchAngle = SKYWATCH_START_ANGLE + orbitSeconds * SKYWATCH_ORBIT_SPEED;
+    earths[2].group.position.set(
+      Math.cos(skywatchAngle) * SKYWATCH_ORBIT_RADIUS,
+      0,
+      Math.sin(skywatchAngle) * SKYWATCH_ORBIT_RADIUS
+    );
+
+    const galleryAngle = GALLERY_START_ANGLE + orbitSeconds * GALLERY_ORBIT_SPEED;
+    const gx = Math.cos(galleryAngle) * GALLERY_ORBIT_RADIUS;
+    const gz = Math.sin(galleryAngle) * GALLERY_ORBIT_RADIUS;
+    earths[3].group.position.set(
+      gx * Math.cos(GALLERY_ORBIT_TILT),
+      gx * Math.sin(GALLERY_ORBIT_TILT),
+      gz
+    );
+
+    setMembersOrbitPosition(membersOrbitSeconds);
 
     if (activeTransition !== null) {
       const elapsed = now - activeTransition.startTime;
@@ -519,12 +947,76 @@ function animate(t = 0) {
       camera.lookAt(ctrls.target);
 
       if (progress >= 1) {
+        const finishedEarth = activeTransition.earth;
         camera.position.copy(dynamicEndPos);
         ctrls.target.copy(currentTargetPos);
         prevTargetPos.copy(currentTargetPos);
-        applyControlsLimits(activeTransition.earth);
+        applyControlsLimits(finishedEarth);
         camera.lookAt(ctrls.target);
         activeTransition = null;
+        ctrls.enabled = true;
+        ctrls.update();
+
+        if (finishedEarth === earths[MEMBERS_SECTION_INDEX]) {
+          membersPhase = 'waiting';
+          membersPhaseStart = now;
+        }
+      }
+    } else if (membersPhase === 'waiting') {
+      selectedEarth.group.getWorldPosition(currentTargetPos);
+      targetDelta.subVectors(currentTargetPos, prevTargetPos);
+      camera.position.add(targetDelta);
+      ctrls.target.add(targetDelta);
+      prevTargetPos.copy(currentTargetPos);
+      ctrls.update();
+
+      if (now - membersPhaseStart >= MEMBERS_HOLD_DELAY) {
+        startMembersSlideOpen();
+      }
+    } else if (membersPhase === 'sliding') {
+      const progress = Math.min((now - membersPhaseStart) / MEMBERS_SLIDE_DURATION, 1);
+      const eased = easeInOutCubic(progress);
+      camera.position.lerpVectors(membersShiftStartCam, membersShiftEndCam, eased);
+      ctrls.target.lerpVectors(membersShiftStartTarget, membersShiftEndTarget, eased);
+      camera.lookAt(ctrls.target);
+
+      if (progress >= 1) {
+        camera.position.copy(membersShiftEndCam);
+        ctrls.target.copy(membersShiftEndTarget);
+        camera.lookAt(ctrls.target);
+        membersPhase = 'open';
+        membersOverlay.classList.add('open');
+        membersOverlay.setAttribute('aria-hidden', 'false');
+        buildMembersConnectors();
+      }
+    } else if (membersPhase === 'open') {
+      if (!prefersReducedMotion) {
+        const scrollShift = -membersOverlay.scrollTop * 0.04;
+        parallaxCurrentX += (parallaxTargetX - parallaxCurrentX) * 0.08;
+        parallaxCurrentY += (parallaxTargetY - parallaxCurrentY) * 0.08;
+        membersConnectorsSvg.style.transform = `translate3d(${(parallaxCurrentX * 0.35).toFixed(2)}px, ${(parallaxCurrentY * 0.35 + scrollShift * 0.35).toFixed(2)}px, 0)`;
+        for (let i = 0; i < membersLevels.length; i += 1) {
+          const depth = parseFloat(membersLevels[i].dataset.depth) || 1;
+          const tx = (parallaxCurrentX * depth).toFixed(2);
+          const ty = (parallaxCurrentY * depth + scrollShift * (depth - 0.6)).toFixed(2);
+          membersLevels[i].style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        }
+      }
+    } else if (membersPhase === 'closing') {
+      const progress = Math.min((now - membersPhaseStart) / MEMBERS_CLOSE_DURATION, 1);
+      const eased = easeInOutCubic(progress);
+      camera.position.lerpVectors(membersShiftStartCam, membersShiftEndCam, eased);
+      ctrls.target.lerpVectors(membersShiftStartTarget, membersShiftEndTarget, eased);
+      camera.lookAt(ctrls.target);
+
+      if (progress >= 1) {
+        camera.position.copy(membersShiftEndCam);
+        ctrls.target.copy(membersShiftEndTarget);
+        earths[4].group.getWorldPosition(prevTargetPos);
+        applyControlsLimits(earths[4]);
+        camera.lookAt(ctrls.target);
+        membersOrbitPaused = false;
+        membersPhase = 'idle';
         ctrls.enabled = true;
         ctrls.update();
       }
@@ -534,7 +1026,9 @@ function animate(t = 0) {
       camera.position.add(targetDelta);
       ctrls.target.add(targetDelta);
       prevTargetPos.copy(currentTargetPos);
-      ctrls.update();
+      if (currentSectionIndex !== FOOTER_SECTION_INDEX) {
+        ctrls.update();
+      }
     }
   }
 
@@ -557,6 +1051,9 @@ function handleWindowResize () {
     updateLogoLayout(0);
   } else if (appState === 'active') {
     updateLogoLayout(1);
+    if (membersPhase === 'open') {
+      buildMembersConnectors();
+    }
   }
 }
 window.addEventListener('resize', handleWindowResize, false);
